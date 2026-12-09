@@ -288,6 +288,9 @@ jobs:
           p12-file-base64: ${{ secrets.MACOS_P12_BASE64 }}
           p12-password: ${{ secrets.MACOS_P12_PASSWORD }}
           keychain: kozysupport
+          # The signing step unlocks the keychain with this password; without it
+          # the action makes up a random one and that unlock fails.
+          keychain-password: ${{ secrets.MACOS_P12_PASSWORD }}
       - name: Import notarize key
         if: env.MACOS_P12_BASE64 != ''
         uses: timheuer/base64-to-file@adaa40c0c581f276132199d4cf60afa07ce60eac # v1.2
