@@ -488,7 +488,12 @@ jobs:
             export VCPKG_ROOT=/opt/artifacts/vcpkg CARGO_INCREMENTAL=0 DEB_ARCH=amd64
             cargo build --locked --lib --features hwcodec,flutter,unix-file-copy-paste --release
             rm -rf target/release/deps target/release/build
-            python3 ./build.py --flutter --skip-cargo
+            # --no-drm: from 1.5.5 build.py adds the DRM capture backend to the deb
+            # and refuses a binary built without it. The cargo line above has never
+            # had the drm feature (1.5.3 shipped without it too), and building it
+            # needs libdrmtap from meson outside this container. DRM capture is off
+            # at runtime until someone turns it on.
+            python3 ./build.py --flutter --skip-cargo --no-drm
             mv "kozysupport-${{ env.VERSION }}.deb" "kozysupport-${{ env.VERSION }}-x86_64.deb"
             HBB=$(pwd) rpmbuild ./res/rpm-flutter.spec -bb
             mv ~/rpmbuild/RPMS/x86_64/kozysupport-*.rpm "/workspace/kozysupport-${{ env.VERSION }}-x86_64.rpm"
