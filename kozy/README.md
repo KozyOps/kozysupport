@@ -23,7 +23,7 @@ The client can't be pointed at RustDesk's public server, and it ignores a `custo
 
 `.github/workflows/kozysupport.yml` runs every day:
 
-1. **plan:** picks the latest upstream release and skips the run if `cdn.kozyops.com` already serves it. It applies this branch's commits onto that tag with `kozy/apply.sh`, or opens an issue if they don't apply cleanly.
+1. **plan:** picks the latest upstream release and skips the run if `cdn.kozyops.com` already serves it, or if an earlier scheduled run already built it. A release that failed to publish is not rebuilt every morning: fix the cause and start the workflow by hand. It applies this branch's commits onto that tag with `kozy/apply.sh`, or opens an issue if they don't apply cleanly.
 2. **bridge, windows, macos, linux:** build the installers. You can download them from the run page to test.
 3. **publish:** runs in the `release` environment, with no approval step, and:
    - signs `rustdesk-update.json`
