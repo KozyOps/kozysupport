@@ -117,9 +117,14 @@ def linux():
         if not m:
             sys.exit(f"rebrand: build.py: {fn} not found")
         body = rename_all(m.group(0)).replace("libkozysupport", "librustdesk")
-        body = body.replace("Maintainer: kozysupport <info@kozysupport.com>", "Maintainer: KozyOps <support@kozyops.com>")
-        body = body.replace("Homepage: https://kozysupport.com", "Homepage: https://kozyops.com")
         s = s[: m.start()] + body + s[m.end():]
+    # The control text in generate_control_file starts at column 0, so the
+    # match above ends at its first line and never reaches these two.
+    for old, new in [("Maintainer: rustdesk <info@rustdesk.com>", "Maintainer: KozyOps <support@kozyops.com>"),
+                     ("Homepage: https://rustdesk.com\n", "Homepage: https://kozyops.com\n")]:
+        if s.count(old) != 1:
+            sys.exit(f"rebrand: build.py: expected 1 of {old!r}, found {s.count(old)}")
+        s = s.replace(old, new)
     p.write_text(s, encoding="utf-8")
 
 
