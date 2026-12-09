@@ -38,6 +38,7 @@ jobs:
   plan:
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
       issues: write
     outputs:
@@ -65,6 +66,24 @@ jobs:
           echo "upstream=$tag served=${served:-none}"
           build=true
           if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$served" = "$tag" ]; then build=false; fi
+          # The schedule builds each upstream release once. If an earlier
+          # scheduled run already built this one (its bridge job ran) and it
+          # did not get published, do not rebuild it every morning: fix the
+          # cause, then start the workflow by hand.
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$build" = true ]; then
+            since="$(gh api "repos/rustdesk/rustdesk/releases/tags/$tag" --jq .published_at)"
+            runs="$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/kozysupport.yml/runs" \
+              -f event=schedule -f created=">=$since" -f per_page=100 \
+              --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID) | .id")"
+            for id in $runs; do
+              bridge="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" --jq '.jobs[] | select(.name == "bridge") | .conclusion')"
+              if [ -n "$bridge" ] && [ "$bridge" != skipped ]; then
+                echo "scheduled run $id already built $tag; skipping"
+                build=false
+                break
+              fi
+            done
+          fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "build=$build" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
