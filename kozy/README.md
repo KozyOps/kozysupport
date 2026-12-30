@@ -35,6 +35,10 @@ The client can't be pointed at RustDesk's public server, and it ignores a `custo
 
 To rebuild after changing this branch, start the workflow by hand with the upstream tag.
 
+### Download page
+
+`https://cdn.kozyops.com/public/remote-support/download.html` downloads the Windows or Mac installer for the visitor's computer, and lists every installer. Kozy's account menu links to it. The page is `kozy/download.html`; `.github/workflows/kozysupport-download.yml` publishes it when it changes on `kozy`.
+
 ### Secrets
 
 | Name | Where | What |
