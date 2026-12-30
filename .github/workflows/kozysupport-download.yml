@@ -1,0 +1,32 @@
+# Publish kozy/download.html next to the installers. It sends each visitor to
+# the installer for their computer. See kozy/README.md.
+name: KozySupport download page
+
+on:
+  push:
+    branches: [kozy]
+    paths:
+      - kozy/download.html
+      - .github/workflows/kozysupport-download.yml
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@cbe3b392738ccf3f987d68400dafcf4b0624a56c # v6.2.4
+        with:
+          aws-region: us-east-1
+          role-to-assume: arn:aws:iam::848049623515:role/kozy-prod-kozysupport-publish
+          role-session-name: kozysupport-${{ github.run_id }}
+          allowed-account-ids: "848049623515"
+      - run: >-
+          aws s3 cp kozy/download.html s3://kozy-cdn/public/remote-support/download.html
+          --only-show-errors --content-type "text/html; charset=utf-8" --cache-control "public, max-age=300"
